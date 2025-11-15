@@ -1,0 +1,1534 @@
+﻿<Window x:Class="GUI.View.AdminView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:fa="http://schemas.fontawesome.io/icons/"
+        mc:Ignorable="d"
+        Height="900" Width="1400"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        Background="#F5F7FA">
+
+    <Window.Resources>
+        <!-- Estilos para las tarjetas de métricas mejoradas -->
+        <Style x:Key="MetricCard" TargetType="Border">
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#6366F1" Offset="0"/>
+                        <GradientStop Color="#8B5CF6" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="Padding" Value="25"/>
+            <Setter Property="Margin" Value="10"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#000000" Opacity="0.15" BlurRadius="25" ShadowDepth="5"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Estilo mejorado para el menú lateral -->
+        <Style x:Key="MenuButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="20,15"/>
+            <Setter Property="Margin" Value="10,5"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}" 
+                                CornerRadius="12" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#EEF2FF" Offset="0"/>
+                                            <GradientStop Color="#E0E7FF" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="#6366F1"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Estilo para títulos mejorado -->
+        <Style x:Key="ChartTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#1E293B"/>
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,0,0,20"/>
+        </Style>
+
+        <!-- Estilo para tarjetas de contenido mejorado -->
+        <Style x:Key="ContentCard" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="Padding" Value="30"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#000000" Opacity="0.08" BlurRadius="25" ShadowDepth="3"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Estilo mejorado para DataGrid -->
+        <Style x:Key="ModernDataGrid" TargetType="DataGrid">
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="GridLinesVisibility" Value="None"/>
+            <Setter Property="RowBackground" Value="White"/>
+            <Setter Property="AlternatingRowBackground" Value="#FAFBFC"/>
+            <Setter Property="Foreground" Value="#1E293B"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+            <Setter Property="RowHeight" Value="50"/>
+        </Style>
+
+        <!-- Estilo mejorado para encabezados de DataGrid -->
+        <Style x:Key="DataGridHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#F8FAFC"/>
+            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="15,12"/>
+            <Setter Property="BorderThickness" Value="0,0,0,2"/>
+            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+        </Style>
+
+        <!-- Estilo mejorado para celdas de DataGrid -->
+        <Style x:Key="DataGridCellStyle" TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,10"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Estilo mejorado para botones de acción -->
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Background" Value="#F1F5F9"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Margin" Value="5,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="8" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#E2E8F0"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Estilo para botones primarios -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#6366F1" Offset="0"/>
+                        <GradientStop Color="#8B5CF6" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="20,12"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}" 
+                                CornerRadius="10" 
+                                Padding="{TemplateBinding Padding}">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#6366F1" Opacity="0.3" BlurRadius="15" ShadowDepth="0"/>
+                            </Border.Effect>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="#6366F1" Opacity="0.5" BlurRadius="20" ShadowDepth="0"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- PANEL LATERAL IZQUIERDO MEJORADO -->
+        <Border Grid.Column="0" Background="White">
+            <Border.Effect>
+                <DropShadowEffect Color="#000000" Opacity="0.08" BlurRadius="20" ShadowDepth="0" Direction="0"/>
+            </Border.Effect>
+            <StackPanel>
+                <!-- Logo y título mejorado -->
+                <Border Background="#F8FAFC" CornerRadius="15" Margin="15,25,15,30" Padding="15">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Background="#6366F1" CornerRadius="10" Width="45" Height="45" Padding="8">
+                            <fa:ImageAwesome Icon="Cutlery" Foreground="White"/>
+                        </Border>
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="SICU" 
+                                       Foreground="#1E293B" 
+                                       FontSize="22" 
+                                       FontWeight="Bold"/>
+                            <TextBlock Text="Admin Panel" 
+                                       Foreground="#64748B" 
+                                       FontSize="11"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Menú de navegación -->
+                <TextBlock Text="NAVEGACIÓN" 
+                           Foreground="#94A3B8" 
+                           FontSize="11" 
+                           FontWeight="Bold" 
+                           Margin="20,10,0,10"/>
+
+                <Button x:Name="btnDashboard" Style="{StaticResource MenuButton}" Click="BtnDashboard_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Background="#EEF2FF" CornerRadius="8" Width="35" Height="35" Padding="7">
+                            <fa:ImageAwesome Icon="Dashboard" Foreground="#6366F1"/>
+                        </Border>
+                        <TextBlock Text="Dashboard" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="btnEstudiantes" Style="{StaticResource MenuButton}" Click="BtnEstudiantes_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Background="#DBEAFE" CornerRadius="8" Width="35" Height="35" Padding="7">
+                            <fa:ImageAwesome Icon="GraduationCap" Foreground="#3B82F6"/>
+                        </Border>
+                        <TextBlock Text="Estudiantes" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="btnReservas" Style="{StaticResource MenuButton}" Click="BtnReservas_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Background="#D1FAE5" CornerRadius="8" Width="35" Height="35" Padding="7">
+                            <fa:ImageAwesome Icon="CalendarCheckOutline" Foreground="#10B981"/>
+                        </Border>
+                        <TextBlock Text="Reservas" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="btnFacturacion" Style="{StaticResource MenuButton}" Click="BtnCompras_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Background="#FEF3C7" CornerRadius="8" Width="35" Height="35" Padding="7">
+                            <fa:ImageAwesome Icon="FileTextOutline" Foreground="#F59E0B"/>
+                        </Border>
+                        <TextBlock Text="Facturación" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Separator Background="#E2E8F0" Margin="20,20" Height="2"/>
+
+                <TextBlock Text="CUENTA" 
+                           Foreground="#94A3B8" 
+                           FontSize="11" 
+                           FontWeight="Bold" 
+                           Margin="20,10,0,10"/>
+
+                <Button x:Name="btnCerrarSesion" 
+                        Style="{StaticResource MenuButton}" 
+                        Margin="10,5,10,350"
+                        Click="BtnCerrarSesion_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Background="#FEE2E2" CornerRadius="8" Width="35" Height="35" Padding="7">
+                            <fa:ImageAwesome Icon="SignOut" Foreground="#EF4444"/>
+                        </Border>
+                        <TextBlock Text="Cerrar Sesión" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <Grid x:Name="gridContenidoPrincipal" Margin="35">
+                <!-- VISTA 1: DASHBOARD -->
+                <StackPanel x:Name="panelDashboard" Visibility="Visible">
+                    <!-- Encabezado mejorado -->
+                    <Grid Margin="0,0,0,35">
+                        <StackPanel>
+                            <TextBlock Text="Panel Principal" 
+                                       Foreground="#1E293B" 
+                                       FontSize="36" 
+                                       FontWeight="Bold"/>
+                            <TextBlock x:Name="txtFechaHora" 
+                                       Foreground="#64748B" 
+                                       FontSize="15" 
+                                       Margin="0,8,0,0"/>
+                        </StackPanel>
+
+                        <Border Background="White" 
+                                CornerRadius="15" 
+                                Padding="20,15"
+                                HorizontalAlignment="Right">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#000000" Opacity="0.08" BlurRadius="20" ShadowDepth="3"/>
+                            </Border.Effect>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Background="#F0F9FF" CornerRadius="10" Width="50" Height="50" Padding="10">
+                                    <fa:ImageAwesome Icon="UserCircle" Foreground="#6366F1"/>
+                                </Border>
+                                <StackPanel Margin="15,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="txtNombreAdmin" 
+                                               Text="Administrador" 
+                                               Foreground="#1E293B" 
+                                               FontSize="15" 
+                                               FontWeight="Bold"/>
+                                    <TextBlock Text="Admin" 
+                                               Foreground="#64748B" 
+                                               FontSize="12"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- TARJETAS DE MÉTRICAS MEJORADAS -->
+                    <Grid Margin="0,0,0,35">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Tarjeta 1: Reservas -->
+                        <Border Grid.Column="0" Style="{StaticResource MetricCard}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#6366F1" Offset="0"/>
+                                    <GradientStop Color="#4F46E5" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <StackPanel>
+                                <Border CornerRadius="12" Width="55" Height="55" Padding="12" HorizontalAlignment="Left">
+                                    <fa:ImageAwesome Icon="Users" Foreground="White"/>
+                                </Border>
+                                <TextBlock Text="Reservas" 
+                                           Foreground="White"
+                                           FontSize="15"
+                                           FontWeight="Bold" 
+                                           Opacity="0.9"
+                                           Margin="0,15,0,0"/>
+                                <TextBlock x:Name="txtReservas"
+                                           Text="156"
+                                           Foreground="White"
+                                           FontSize="42"
+                                           FontWeight="Bold"
+                                           Margin="0,8,0,0"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <Border CornerRadius="5" Padding="6,3">
+                                        <StackPanel Orientation="Horizontal">
+                                            <fa:ImageAwesome Icon="ArrowUp"
+                                                            Width="10"
+                                                            Height="10"
+                                                            Foreground="White"
+                                                            Margin="0,0,5,0"/>
+                                            <TextBlock Text="Total del sistema" 
+                                                       Foreground="White" 
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Tarjeta 2: Estudiantes Activos -->
+                        <Border Grid.Column="1" Style="{StaticResource MetricCard}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#10B981" Offset="0"/>
+                                    <GradientStop Color="#059669" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <StackPanel>
+                                <Border CornerRadius="12" Width="55" Height="55" Padding="12" HorizontalAlignment="Left">
+                                    <fa:ImageAwesome Icon="GraduationCap" Foreground="White"/>
+                                </Border>
+                                <TextBlock Text="Estudiantes Activos" 
+                                           Foreground="White" 
+                                           FontSize="15" 
+                                           FontWeight="Bold" 
+                                           Opacity="0.9"
+                                           Margin="0,15,0,0"/>
+                                <TextBlock x:Name="txtEstudiantesActivos" 
+                                            Text="1,245" 
+                                            Foreground="White" 
+                                            FontSize="42" 
+                                            FontWeight="Bold" 
+                                            Margin="0,8,0,0"/>
+                                <Border  CornerRadius="5" Padding="6,3" HorizontalAlignment="Left" Margin="0,10,0,0">
+                                    <TextBlock Text="Total registrados" 
+                                               Foreground="White" 
+                                               FontSize="11"
+                                               FontWeight="SemiBold"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Tabla de Últimas Reservas-->
+                    <Border Style="{StaticResource ContentCard}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,25">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Background="#EEF2FF" CornerRadius="10" Width="45" Height="45" Padding="10">
+                                        <fa:ImageAwesome Icon="List" Foreground="#6366F1"/>
+                                    </Border>
+                                    <StackPanel Margin="15,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Últimas Reservas del Día" 
+                                                   Style="{StaticResource ChartTitle}"
+                                                   Margin="0"/>
+                                        <TextBlock Text="Actividad reciente del sistema" 
+                                                   Foreground="#64748B" 
+                                                   FontSize="13"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <Button Background="Transparent" 
+                                        Foreground="#6366F1" 
+                                        BorderThickness="0" 
+                                        HorizontalAlignment="Right" 
+                                        Cursor="Hand"
+                                        FontWeight="SemiBold"
+                                        FontSize="14"
+                                        Padding="15,8"
+                                        Click="BtnReservas_Click">
+                                    <Button.Resources>
+                                        <Style TargetType="Border">
+                                            <Setter Property="CornerRadius" Value="8"/>
+                                        </Style>
+                                    </Button.Resources>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Ver todas" Margin="0,0,8,0"/>
+                                        <fa:ImageAwesome Icon="ArrowRight" Width="14" Height="14" Foreground="#6366F1"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <!-- DataGrid de Reservas -->
+                            <DataGrid x:Name="dgUltimasReservas" 
+                                      Style="{StaticResource ModernDataGrid}"
+                                      Height="400">
+                                <DataGrid.ColumnHeaderStyle>
+                                    <StaticResource ResourceKey="DataGridHeaderStyle"/>
+                                </DataGrid.ColumnHeaderStyle>
+                                <DataGrid.CellStyle>
+                                    <StaticResource ResourceKey="DataGridCellStyle"/>
+                                </DataGrid.CellStyle>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="ID" Binding="{Binding IdReserva}" Width="100"/>
+                                    <DataGridTextColumn Header="ID Estudiante" Binding="{Binding IdEstudiante}" Width="130"/>
+                                    <DataGridTextColumn Header="Estudiante" Binding="{Binding NombreEstudiante}" Width="*"/>
+                                    <DataGridTextColumn Header="Fecha Reserva" Binding="{Binding FechaReserva, StringFormat='dd/MM/yyyy'}" Width="150"/>
+                                    <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="150"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- VISTA 2: ESTUDIANTES -->
+                <StackPanel x:Name="panelEstudiantes" Visibility="Collapsed">
+                    <!-- Encabezado -->
+                    <Grid Margin="0,0,0,35">
+                        <StackPanel>
+                            <TextBlock Text="Gestión de Estudiantes" 
+                       Foreground="#1E293B" 
+                       FontSize="36" 
+                       FontWeight="Bold"/>
+                            <TextBlock Text="Estudiantes inscritos en el comedor universitario" 
+                       Foreground="#64748B" 
+                       FontSize="15" 
+                       Margin="0,8,0,0"/>
+                        </StackPanel>
+
+                        <!-- Botón Importar Excel -->
+                        <Button x:Name="btnImportarExcel"
+                Style="{StaticResource PrimaryButton}"
+                HorizontalAlignment="Right"
+                Click="BtnImportarExcel_Click"
+                Margin="0,0,0,38">
+                            <StackPanel Orientation="Horizontal">
+                                <fa:ImageAwesome Icon="FileExcelOutline" 
+                               Width="16" 
+                               Height="16" 
+                               Foreground="White"
+                               Margin="0,0,10,0"/>
+                                <TextBlock Text="Importar desde Excel" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- Barra de búsqueda y filtros -->
+                    <Border Style="{StaticResource ContentCard}" Margin="0,0,0,25" Padding="25">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Grid>
+                                <Border BorderBrush="#E2E8F0" 
+                        BorderThickness="2" 
+                        CornerRadius="12"
+                        Background="#F8FAFC">
+                                    <TextBox x:Name="txtBuscarEstudiante"
+                         Width="400"
+                         Padding="45,12,15,12"
+                         Margin="0"
+                         HorizontalAlignment="Left"
+                         BorderThickness="0"
+                         Background="Transparent"
+                         Foreground="#1E293B"
+                         FontSize="14"
+                         VerticalContentAlignment="Center"
+                         TextChanged="txtBuscarEstudiante_TextChanged"
+                         GotFocus="txtBuscarEstudiante_GotFocus"
+                         LostFocus="txtBuscarEstudiante_LostFocus"/>
+                                </Border>
+
+                                <TextBlock x:Name="txtPlaceholder"
+                       Text="Buscar por nombre o cédula..."
+                       Foreground="#94A3B8"
+                       FontSize="14"
+                       Padding="45,12,15,12"
+                       IsHitTestVisible="False"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Left"
+                       Visibility="Visible"/>
+
+                                <Border Background="#6366F1" 
+                        CornerRadius="8" 
+                        Width="32" 
+                        Height="32"
+                        Margin="8,0,0,0"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center">
+                                    <fa:ImageAwesome Icon="Search"
+                                 Width="14"
+                                 Height="14"
+                                 Foreground="White"/>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- Tabla de Estudiantes -->
+                    <!-- Tabla de Estudiantes CON COLUMNAS AUTOMÁTICAS -->
+                    <Border Style="{StaticResource ContentCard}">
+                        <StackPanel>
+                            <DataGrid x:Name="dgEstudiantes" 
+                  Style="{StaticResource ModernDataGrid}"
+                  AutoGenerateColumns="True"
+                  Height="550">
+                                <DataGrid.ColumnHeaderStyle>
+                                    <StaticResource ResourceKey="DataGridHeaderStyle"/>
+                                </DataGrid.ColumnHeaderStyle>
+                                <DataGrid.CellStyle>
+                                    <StaticResource ResourceKey="DataGridCellStyle"/>
+                                </DataGrid.CellStyle>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- VISTA 3: RESERVAS-->
+                <StackPanel x:Name="PanelReservas" Visibility="Collapsed">
+                    <!-- Encabezado -->
+                    <Grid Margin="0,0,0,35">
+                        <StackPanel>
+                            <TextBlock Text="Gestión de Reservas"
+                                       FontSize="36"
+                                       Foreground="#1E293B"
+                                       FontWeight="Bold"/>
+                            <TextBlock Text="Administración de reservas del comedor universitario"
+                                       Foreground="#64748B"
+                                       FontSize="15"
+                                       Margin="0,8,0,0"/>
+                        </StackPanel>
+
+                        <!-- Botón Agregar Reserva -->
+                        <Button x:Name="btnAgregarReserva"
+                                Style="{StaticResource PrimaryButton}"
+                                HorizontalAlignment="Right"
+                                Click="BtnAgregarReserva_Click" Margin="0,0,0,38">
+                            <StackPanel Orientation="Horizontal">
+                                <fa:ImageAwesome Icon="Plus" 
+                                               Width="16" 
+                                               Height="16" 
+                                               Foreground="White"
+                                               Margin="0,0,10,0"/>
+                                <TextBlock Text="Nueva Reserva" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Tabla de reservas -->
+                        <Border Grid.Column="0" Style="{StaticResource ContentCard}" Margin="0,0,20,0">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,25">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Búsqueda MEJORADA -->
+                                    <Grid Grid.Column="0">
+                                        <Border BorderBrush="#E2E8F0" 
+                                                BorderThickness="2" 
+                                                CornerRadius="12"
+                                                Background="#F8FAFC">
+                                            <TextBox x:Name="txtBuscarReserva"
+                                                     Width="300"
+                                                     Padding="45,12,15,12"
+                                                     Margin="0"
+                                                     HorizontalAlignment="Left"
+                                                     BorderThickness="0"
+                                                     Background="Transparent"
+                                                     Foreground="#1E293B"
+                                                     FontSize="14"
+                                                     VerticalContentAlignment="Center"
+                                                     TextChanged="TxtBuscarReserva_TextChanged"
+                                                     GotFocus="TxtBuscarReserva_GotFocus"
+                                                     LostFocus="TxtBuscarReserva_LostFocus"/>
+                                        </Border>
+
+                                        <TextBlock x:Name="txtPlaceholderReserva"
+                                                   Text="Buscar reservas..."
+                                                   Foreground="#94A3B8"
+                                                   FontSize="14"
+                                                   Padding="45,12,15,12"
+                                                   IsHitTestVisible="False"
+                                                   VerticalAlignment="Center"
+                                                   HorizontalAlignment="Left"
+                                                   Visibility="Visible"/>
+
+                                        <Border Background="#10B981" 
+                                                CornerRadius="8" 
+                                                Width="32" 
+                                                Height="32"
+                                                Margin="8,0,0,0"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center">
+                                            <fa:ImageAwesome Icon="Search"
+                                                         Width="14"
+                                                         Height="14"
+                                                         Foreground="White"/>
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- Filtros -->
+                                    <Border Grid.Column="1" 
+                                            BorderBrush="#E2E8F0" 
+                                            BorderThickness="2" 
+                                            CornerRadius="12"
+                                            Background="#F8FAFC"
+                                            Margin="10,0">
+                                        <DatePicker x:Name="dpFechaReserva"
+                                                    Width="150"
+                                                    BorderThickness="0"
+                                                    Background="Transparent"
+                                                    Padding="12"
+                                                    VerticalContentAlignment="Center"
+                                                    SelectedDateChanged="DpFechaReserva_SelectedDateChanged">
+                                            <DatePicker.Resources>
+                                                <Style TargetType="DatePicker">
+                                                    <Setter Property="Foreground" Value="#1E293B"/>
+                                                    <Setter Property="FontSize" Value="13"/>
+                                                </Style>
+                                            </DatePicker.Resources>
+                                        </DatePicker>
+                                    </Border>
+
+                                    <Border Grid.Column="2"
+                                            BorderBrush="#E2E8F0" 
+                                            BorderThickness="2" 
+                                            CornerRadius="12"
+                                            Background="#F8FAFC">
+                                        <ComboBox x:Name="cmbEstadoReserva"
+                                                  Width="150"
+                                                  BorderThickness="0"
+                                                  Background="Transparent"
+                                                  Padding="12"
+                                                  SelectionChanged="CmbEstadoReserva_SelectionChanged"
+                                                  VerticalContentAlignment="Center">
+                                            <ComboBox.Resources>
+                                                <Style TargetType="ComboBox">
+                                                    <Setter Property="Foreground" Value="#1E293B"/>
+                                                    <Setter Property="FontSize" Value="13"/>
+                                                </Style>
+                                            </ComboBox.Resources>
+                                            <ComboBoxItem Content="Todos los estados" IsSelected="True"/>
+                                            <ComboBoxItem Content="Pendiente"/>
+                                            <ComboBoxItem Content="Usado"/>
+                                            <ComboBoxItem Content="Cancelado"/>
+                                        </ComboBox>
+                                    </Border>
+
+                                    <Button Grid.Column="3"
+                                            x:Name="btnLimpiarFiltrosReservas"
+                                            Margin="10,0,0,0"
+                                            Padding="12"
+                                            Height="44"
+                                            VerticalAlignment="Center"
+                                            Background="#FEE2E2"
+                                            BorderThickness="0"
+                                            Cursor="Hand"
+                                            Click="BtnLimpiarFiltrosReservas_Click"
+                                            ToolTip="Limpiar todos los filtros">
+                                        <Button.Resources>
+                                            <Style TargetType="Border">
+                                                <Setter Property="CornerRadius" Value="12"/>
+                                            </Style>
+                                        </Button.Resources>
+                                        <StackPanel Orientation="Horizontal">
+                                            <fa:ImageAwesome Icon="TimesCircle"
+                                                             Width="16"
+                                                             Height="16"
+                                                             Foreground="#EF4444"
+                                                             Margin="0,0,8,0"/>
+                                            <TextBlock Text="Limpiar"
+                                                       Foreground="#EF4444"
+                                                       FontSize="14"
+                                                       FontWeight="SemiBold"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+
+                                <!-- DataGrid de Reservas -->
+                                <DataGrid x:Name="dgTodasReservas" 
+                                          Style="{StaticResource ModernDataGrid}"
+                                          Height="500">
+                                    <DataGrid.ColumnHeaderStyle>
+                                        <StaticResource ResourceKey="DataGridHeaderStyle"/>
+                                    </DataGrid.ColumnHeaderStyle>
+                                    <DataGrid.CellStyle>
+                                        <StaticResource ResourceKey="DataGridCellStyle"/>
+                                    </DataGrid.CellStyle>
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="ID" Binding="{Binding IdReserva}" Width="55"/>
+                                        <DataGridTextColumn Header="ID Est." Binding="{Binding IdEstudiante}" Width="65"/>
+                                        <DataGridTextColumn Header="Estudiante" Binding="{Binding NombreEstudiante}" Width="100"/>
+                                        <DataGridTextColumn Header="Fecha" Binding="{Binding FechaReservaFormateada}" Width="100"/>
+                                        <DataGridTextColumn Header="Turno" Binding="{Binding TurnoDisplay}" Width="85"/>
+
+                                        <!-- Columna de Estado con botones -->
+                                        <DataGridTemplateColumn Header="Estado" Width="300">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                        <!-- Botón Pendiente -->
+                                                        <Button x:Name="btnPendiente"
+                                                                Tag="Pendiente"
+                                                                Padding="14,8"
+                                                                Margin="4"
+                                                                FontSize="12"
+                                                                FontWeight="Bold"
+                                                                Cursor="Hand"
+                                                                Click="BtnCambiarEstadoReserva_Click">
+                                                            <Button.Style>
+                                                                <Style TargetType="Button">
+                                                                    <Setter Property="Background" Value="#FEF3C7"/>
+                                                                    <Setter Property="Foreground" Value="#92400E"/>
+                                                                    <Setter Property="BorderThickness" Value="0"/>
+                                                                    <Setter Property="Template">
+                                                                        <Setter.Value>
+                                                                            <ControlTemplate TargetType="Button">
+                                                                                <Border Background="{TemplateBinding Background}" 
+                                                                                        CornerRadius="8" 
+                                                                                        Padding="{TemplateBinding Padding}">
+                                                                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                                                                      VerticalAlignment="Center"/>
+                                                                                </Border>
+                                                                            </ControlTemplate>
+                                                                        </Setter.Value>
+                                                                    </Setter>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Estado}" Value="Pendiente">
+                                                                            <Setter Property="Background" Value="#F59E0B"/>
+                                                                            <Setter Property="Foreground" Value="White"/>
+                                                                        </DataTrigger>
+                                                                        <MultiTrigger>
+                                                                            <MultiTrigger.Conditions>
+                                                                                <Condition Property="IsMouseOver" Value="True"/>
+                                                                            </MultiTrigger.Conditions>
+                                                                            <Setter Property="Opacity" Value="0.8"/>
+                                                                        </MultiTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Button.Style>
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <fa:ImageAwesome Icon="Times" 
+                                                                                 Width="11" 
+                                                                                 Height="11" 
+                                                                                 Margin="0,0,6,0"
+                                                                                 Foreground="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"/>
+                                                                <TextBlock Text="Pendiente"/>
+                                                            </StackPanel>
+                                                        </Button>
+
+                                                        <!-- Botón Usado -->
+                                                        <Button x:Name="btnUsado"
+                                                                Tag="Usado"
+                                                                Padding="14,8"
+                                                                Margin="4"
+                                                                FontSize="12"
+                                                                FontWeight="Bold"
+                                                                Cursor="Hand"
+                                                                Click="BtnCambiarEstadoReserva_Click">
+                                                            <Button.Style>
+                                                                <Style TargetType="Button">
+                                                                    <Setter Property="Background" Value="#D1FAE5"/>
+                                                                    <Setter Property="Foreground" Value="#065F46"/>
+                                                                    <Setter Property="BorderThickness" Value="0"/>
+                                                                    <Setter Property="Template">
+                                                                        <Setter.Value>
+                                                                            <ControlTemplate TargetType="Button">
+                                                                                <Border Background="{TemplateBinding Background}" 
+                                                                                        CornerRadius="8" 
+                                                                                        Padding="{TemplateBinding Padding}">
+                                                                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                                                                      VerticalAlignment="Center"/>
+                                                                                </Border>
+                                                                            </ControlTemplate>
+                                                                        </Setter.Value>
+                                                                    </Setter>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Estado}" Value="Usado">
+                                                                            <Setter Property="Background" Value="#10B981"/>
+                                                                            <Setter Property="Foreground" Value="White"/>
+                                                                        </DataTrigger>
+                                                                        <MultiTrigger>
+                                                                            <MultiTrigger.Conditions>
+                                                                                <Condition Property="IsMouseOver" Value="True"/>
+                                                                            </MultiTrigger.Conditions>
+                                                                            <Setter Property="Opacity" Value="0.8"/>
+                                                                        </MultiTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Button.Style>
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <fa:ImageAwesome Icon="Check" 
+                                                                                 Width="11" 
+                                                                                 Height="11" 
+                                                                                 Margin="0,0,6,0"
+                                                                                 Foreground="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"/>
+                                                                <TextBlock Text="Usado"/>
+                                                            </StackPanel>
+                                                        </Button>
+
+                                                        <!-- Botón Cancelado -->
+                                                        <Button x:Name="btnCancelado"
+                                                                Tag="Cancelado"
+                                                                Padding="14,8"
+                                                                Margin="4"
+                                                                FontSize="12"
+                                                                FontWeight="Bold"
+                                                                Cursor="Hand"
+                                                                Click="BtnCambiarEstadoReserva_Click">
+                                                            <Button.Style>
+                                                                <Style TargetType="Button">
+                                                                    <Setter Property="Background" Value="#FEE2E2"/>
+                                                                    <Setter Property="Foreground" Value="#991B1B"/>
+                                                                    <Setter Property="BorderThickness" Value="0"/>
+                                                                    <Setter Property="Template">
+                                                                        <Setter.Value>
+                                                                            <ControlTemplate TargetType="Button">
+                                                                                <Border Background="{TemplateBinding Background}" 
+                                                                                        CornerRadius="8" 
+                                                                                        Padding="{TemplateBinding Padding}">
+                                                                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                                                                      VerticalAlignment="Center"/>
+                                                                                </Border>
+                                                                            </ControlTemplate>
+                                                                        </Setter.Value>
+                                                                    </Setter>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Estado}" Value="Cancelado">
+                                                                            <Setter Property="Background" Value="#EF4444"/>
+                                                                            <Setter Property="Foreground" Value="White"/>
+                                                                        </DataTrigger>
+                                                                        <MultiTrigger>
+                                                                            <MultiTrigger.Conditions>
+                                                                                <Condition Property="IsMouseOver" Value="True"/>
+                                                                            </MultiTrigger.Conditions>
+                                                                            <Setter Property="Opacity" Value="0.8"/>
+                                                                        </MultiTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Button.Style>
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <fa:ImageAwesome Icon="TimesCircle" 
+                                                                                 Width="11" 
+                                                                                 Height="11" 
+                                                                                 Margin="0,0,6,0"
+                                                                                 Foreground="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"/>
+                                                                <TextBlock Text="Cancelado"/>
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <TextBlock x:Name="txtTotalReservas" 
+                                           Foreground="#64748B" 
+                                           FontSize="14" 
+                                           FontWeight="SemiBold"
+                                           Margin="0,20,0,0"
+                                           HorizontalAlignment="Right"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Panel lateral derecho -->
+                        <Border Grid.Column="1" Style="{StaticResource ContentCard}">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,20">
+                                    <Border Background="#EEF2FF" CornerRadius="10" Width="40" Height="40" Padding="8" HorizontalAlignment="Left">
+                                        <fa:ImageAwesome Icon="BarChart" Foreground="#6366F1"/>
+                                    </Border>
+                                    <StackPanel Margin="50,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Frecuencia Semanal" 
+                                                   Style="{StaticResource ChartTitle}"
+                                                   Margin="0"
+                                                   FontSize="16"/>
+                                        <TextBlock Text="Días más concurridos" 
+                                                   Foreground="#64748B" 
+                                                   FontSize="12"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Border x:Name="borderGrafico"
+                                        Height="350" 
+                                        Background="#F8FAFC" 
+                                        CornerRadius="15"
+                                        BorderBrush="#E2E8F0"
+                                        BorderThickness="2">
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <Border Background="#EEF2FF" CornerRadius="20" Width="80" Height="80" Padding="20">
+                                            <fa:ImageAwesome Icon="BarChart" Foreground="#6366F1"/>
+                                        </Border>
+                                        <TextBlock Text="Gráfico de Frecuencia" 
+                                                   Foreground="#64748B" 
+                                                   FontSize="16"
+                                                   FontWeight="Bold"
+                                                   HorizontalAlignment="Center"
+                                                   Margin="0,15,0,0"/>
+                                        <TextBlock Text="Visualización de datos" 
+                                                   Foreground="#94A3B8" 
+                                                   FontSize="13"
+                                                   Margin="0,5,0,0"
+                                                   HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <StackPanel Margin="0,25,0,0">
+                                    <TextBlock Text="RESUMEN SEMANAL" 
+                                               Foreground="#475569" 
+                                               FontSize="12" 
+                                               FontWeight="Bold"
+                                               Margin="0,0,0,15"/>
+
+                                    <Border Background="#F8FAFC" CornerRadius="10" Padding="12" Margin="0,5">
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Background="#DBEAFE" CornerRadius="6" Width="6" Height="6" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Lunes" Foreground="#64748B" FontSize="13"/>
+                                            </StackPanel>
+                                            <TextBlock x:Name="txtReservasLunes" 
+                                                       Text="0 reservas" 
+                                                       Foreground="#1E293B" 
+                                                       FontSize="13" 
+                                                       FontWeight="Bold" 
+                                                       HorizontalAlignment="Right"/>
+                                        </Grid>
+                                    </Border>
+
+                                    <Border Background="White" CornerRadius="10" Padding="12" Margin="0,5">
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Background="#DBEAFE" CornerRadius="6" Width="6" Height="6" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Martes" Foreground="#64748B" FontSize="13"/>
+                                            </StackPanel>
+                                            <TextBlock x:Name="txtReservasMartes" 
+                                                       Text="0 reservas" 
+                                                       Foreground="#1E293B" 
+                                                       FontSize="13" 
+                                                       FontWeight="Bold" 
+                                                       HorizontalAlignment="Right"/>
+                                        </Grid>
+                                    </Border>
+
+                                    <Border Background="#F8FAFC" CornerRadius="10" Padding="12" Margin="0,5">
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Background="#DBEAFE" CornerRadius="6" Width="6" Height="6" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Miércoles" Foreground="#64748B" FontSize="13"/>
+                                            </StackPanel>
+                                            <TextBlock x:Name="txtReservasMiercoles" 
+                                                       Text="0 reservas" 
+                                                       Foreground="#1E293B" 
+                                                       FontSize="13" 
+                                                       FontWeight="Bold" 
+                                                       HorizontalAlignment="Right"/>
+                                        </Grid>
+                                    </Border>
+
+                                    <Border Background="White" CornerRadius="10" Padding="12" Margin="0,5">
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Background="#DBEAFE" CornerRadius="6" Width="6" Height="6" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Jueves" Foreground="#64748B" FontSize="13"/>
+                                            </StackPanel>
+                                            <TextBlock x:Name="txtReservasJueves" 
+                                                       Text="0 reservas" 
+                                                       Foreground="#1E293B" 
+                                                       FontSize="13" 
+                                                       FontWeight="Bold" 
+                                                       HorizontalAlignment="Right"/>
+                                        </Grid>
+                                    </Border>
+
+                                    <Border Background="#F8FAFC" CornerRadius="10" Padding="12" Margin="0,5">
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Background="#DBEAFE" CornerRadius="6" Width="6" Height="6" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                                <TextBlock Text="Viernes" Foreground="#64748B" FontSize="13"/>
+                                            </StackPanel>
+                                            <TextBlock x:Name="txtReservasViernes" 
+                                                       Text="0 reservas" 
+                                                       Foreground="#1E293B" 
+                                                       FontSize="13" 
+                                                       FontWeight="Bold" 
+                                                       HorizontalAlignment="Right"/>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+
+                <!-- VISTA 4: CARTERA -->
+                <StackPanel x:Name="PanelCompras" Visibility="Collapsed">
+                    <!-- Encabezado -->
+                    <Grid Margin="0,0,0,35">
+                        <StackPanel>
+                            <TextBlock Text="Gestión Cartera"
+                                       FontSize="36"
+                                       Foreground="#1E293B"
+                                       FontWeight="Bold"/>
+                            <TextBlock Text="Administración de pagos y transacciones de almuerzos"
+                                       Foreground="#64748B"
+                                       FontSize="15"
+                                       Margin="0,8,0,0"/>
+                        </StackPanel>
+
+                        <!-- Botón Agregar Cartera -->
+                        <Button x:Name="btnAgregarFactura"
+                                Style="{StaticResource PrimaryButton}"
+                                HorizontalAlignment="Right"
+                                Click="BtnAgregarFactura_Click" Margin="0,0,0,38">
+                            <StackPanel Orientation="Horizontal">
+                                <fa:ImageAwesome Icon="Plus" 
+                                               Width="16" 
+                                               Height="16" 
+                                               Foreground="White"
+                                               Margin="0,0,10,0"/>
+                                <TextBlock Text="Agregar" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- Tarjetas de Métricas de Cartera -->
+                    <Grid Margin="0,0,0,35">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Total-->
+                        <Border Grid.Column="0" Style="{StaticResource MetricCard}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#6366F1" Offset="0"/>
+                                    <GradientStop Color="#4F46E5" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <StackPanel>
+                                <Border CornerRadius="12" Width="50" Height="50" Padding="11" HorizontalAlignment="Left">
+                                    <fa:ImageAwesome Icon="ShoppingCart" Foreground="White"/>
+                                </Border>
+                                <TextBlock Text="Total " 
+                                           Foreground="White"
+                                           FontSize="14"
+                                           FontWeight="Bold" 
+                                           Opacity="0.9"
+                                           Margin="0,12,0,0"/>
+                                <TextBlock x:Name="txtTotalComprasMetrica"
+                                           Text="0"
+                                           Foreground="White"
+                                           FontSize="38"
+                                           FontWeight="Bold"
+                                           Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Pagadas -->
+                        <Border Grid.Column="1" Style="{StaticResource MetricCard}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#10B981" Offset="0"/>
+                                    <GradientStop Color="#059669" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <StackPanel>
+                                <Border CornerRadius="12" Width="50" Height="50" Padding="11" HorizontalAlignment="Left">
+                                    <fa:ImageAwesome Icon="CheckCircle" Foreground="White"/>
+                                </Border>
+                                <TextBlock Text="Pagadas" 
+                                           Foreground="White" 
+                                           FontSize="14" 
+                                           FontWeight="Bold" 
+                                           Opacity="0.9"
+                                           Margin="0,12,0,0"/>
+                                <TextBlock x:Name="txtComprasPagadas" 
+                                           Text="0" 
+                                           Foreground="White" 
+                                           FontSize="38" 
+                                           FontWeight="Bold" 
+                                           Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Pendientes -->
+                        <Border Grid.Column="2" Style="{StaticResource MetricCard}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#F59E0B" Offset="0"/>
+                                    <GradientStop Color="#D97706" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <StackPanel>
+                                <Border CornerRadius="12" Width="50" Height="50" Padding="11" HorizontalAlignment="Left">
+                                    <fa:ImageAwesome Icon="Times" Foreground="White"/>
+                                </Border>
+                                <TextBlock Text="Pendientes" 
+                                           Foreground="White" 
+                                           FontSize="14"
+                                           FontWeight="Bold" 
+                                           Opacity="0.9"
+                                           Margin="0,12,0,0"/>
+                                <TextBlock x:Name="txtComprasPendientes" 
+                                           Text="0" 
+                                           Foreground="White" 
+                                           FontSize="38" 
+                                           FontWeight="Bold" 
+                                           Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Tabla -->
+                    <Border Style="{StaticResource ContentCard}">
+                        <StackPanel>
+                            <!-- Barra de búsqueda y filtros  -->
+                            <Grid Margin="0,0,0,25">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Búsqueda -->
+                                <Grid Grid.Column="0">
+                                    <Border BorderBrush="#E2E8F0" 
+                                            BorderThickness="2" 
+                                            CornerRadius="12"
+                                            Background="#F8FAFC">
+                                        <TextBox x:Name="txtBuscarCompra"
+                                                 Width="320"
+                                                 Padding="45,12,15,12"
+                                                 Margin="0"
+                                                 HorizontalAlignment="Left"
+                                                 BorderThickness="0"
+                                                 Background="Transparent"
+                                                 Foreground="#1E293B"
+                                                 FontSize="14"
+                                                 VerticalContentAlignment="Center"
+                                                 TextChanged="TxtBuscarCompra_TextChanged"
+                                                 GotFocus="TxtBuscarCompra_GotFocus"
+                                                 LostFocus="TxtBuscarCompra_LostFocus"/>
+                                    </Border>
+
+                                    <TextBlock x:Name="txtPlaceholderCompra"
+                                               Text="Buscar por código o estudiante..."
+                                               Foreground="#94A3B8"
+                                               FontSize="14"
+                                               Padding="45,12,15,12"
+                                               IsHitTestVisible="False"
+                                               VerticalAlignment="Center"
+                                               HorizontalAlignment="Left"
+                                               Visibility="Visible"/>
+
+                                    <Border Background="#F59E0B" 
+                                            CornerRadius="8" 
+                                            Width="32" 
+                                            Height="32"
+                                            Margin="8,0,0,0"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center">
+                                        <fa:ImageAwesome Icon="Search"
+                                                         Width="14"
+                                                         Height="14"
+                                                         Foreground="White"/>
+                                    </Border>
+                                </Grid>
+
+                                <!-- Filtro por Fecha -->
+                                <Border Grid.Column="1" 
+                                        BorderBrush="#E2E8F0" 
+                                        BorderThickness="2" 
+                                        CornerRadius="12"
+                                        Background="#F8FAFC"
+                                        Margin="10,0">
+                                    <DatePicker x:Name="dpFechaCompra"
+                                                Width="150"
+                                                BorderThickness="0"
+                                                Background="Transparent"
+                                                Padding="12"
+                                                VerticalContentAlignment="Center"
+                                                SelectedDateChanged="DpFechaCompra_SelectedDateChanged">
+                                        <DatePicker.Resources>
+                                            <Style TargetType="DatePicker">
+                                                <Setter Property="Foreground" Value="#1E293B"/>
+                                                <Setter Property="FontSize" Value="13"/>
+                                            </Style>
+                                        </DatePicker.Resources>
+                                    </DatePicker>
+                                </Border>
+
+                                <!-- Filtro por Estado  -->
+                                <Border Grid.Column="2"
+                                        BorderBrush="#E2E8F0" 
+                                        BorderThickness="2" 
+                                        CornerRadius="12"
+                                        Background="#F8FAFC">
+                                    <ComboBox x:Name="cmbEstadoFactura"
+                                              Width="150"
+                                              BorderThickness="0"
+                                              Background="Transparent"
+                                              Padding="12"
+                                              SelectionChanged="CmbEstadoFactura_SelectionChanged"
+                                              VerticalContentAlignment="Center">
+                                        <ComboBox.Resources>
+                                            <Style TargetType="ComboBox">
+                                                <Setter Property="Foreground" Value="#1E293B"/>
+                                                <Setter Property="FontSize" Value="13"/>
+                                            </Style>
+                                        </ComboBox.Resources>
+                                        <ComboBoxItem Content="Todos los estados" IsSelected="True"/>
+                                        <ComboBoxItem Content="Pagado"/>
+                                        <ComboBoxItem Content="Pendiente"/>
+                                        <ComboBoxItem Content="Cancelado"/>
+                                    </ComboBox>
+                                </Border>
+
+                                <Button Grid.Column="3"
+                                        x:Name="btnLimpiarFiltrosCompras"
+                                        Margin="10,0,0,0"
+                                        Padding="12"
+                                        Height="44"
+                                        VerticalAlignment="Center"
+                                        Background="#FEE2E2"
+                                        BorderThickness="0"
+                                        Cursor="Hand"
+                                        Click="BtnLimpiarFiltrosCompras_Click"
+                                        ToolTip="Limpiar todos los filtros">
+                                    <Button.Resources>
+                                        <Style TargetType="Border">
+                                            <Setter Property="CornerRadius" Value="12"/>
+                                        </Style>
+                                    </Button.Resources>
+                                    <StackPanel Orientation="Horizontal">
+                                        <fa:ImageAwesome Icon="TimesCircle"
+                                                             Width="16"
+                                                             Height="16"
+                                                             Foreground="#EF4444"
+                                                             Margin="0,0,8,0"/>
+                                        <TextBlock Text="Limpiar"
+                                                       Foreground="#EF4444"
+                                                       FontSize="14"
+                                                       FontWeight="SemiBold"
+                                                       VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+
+                            <!-- DataGrid -->
+                            <DataGrid x:Name="dgTodasCompras" 
+                                      Style="{StaticResource ModernDataGrid}"
+                                      Height="450">
+                                <DataGrid.ColumnHeaderStyle>
+                                    <StaticResource ResourceKey="DataGridHeaderStyle"/>
+                                </DataGrid.ColumnHeaderStyle>
+                                <DataGrid.CellStyle>
+                                    <StaticResource ResourceKey="DataGridCellStyle"/>
+                                </DataGrid.CellStyle>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Código" Binding="{Binding CodigoCompra}" Width="80"/>
+                                    <DataGridTextColumn Header="Estudiante" Binding="{Binding NombreEstudiante}" Width="*"/>
+                                    <DataGridTextColumn Header="Fecha" Binding="{Binding FechaCompraFormateada}" Width="110"/>
+                                    <DataGridTextColumn Header="Cantidad" Binding="{Binding CantidadAlmuerzo}" Width="90"/>
+                                    <DataGridTextColumn Header="Precio Unit." Binding="{Binding PrecioUnitarioFormateado}" Width="110"/>
+                                    <DataGridTextColumn Header="Total" Binding="{Binding MontoTotalFormateado}" Width="110"/>
+
+                                    <!-- Columna de Estado con botones -->
+                                    <DataGridTemplateColumn Header="Estado" Width="310">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                    <Button x:Name="btnPendiente"
+                                                            Tag="Pendiente"
+                                                            Padding="14,8"
+                                                            Margin="4"
+                                                            FontSize="12"
+                                                            FontWeight="Bold"
+                                                            Cursor="Hand"
+                                                            Click="BtnCambiarEstadoCompra_Click">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button">
+                                                                <Setter Property="Background" Value="#FEF3C7"/>
+                                                                <Setter Property="Foreground" Value="#92400E"/>
+                                                                <Setter Property="BorderThickness" Value="0"/>
+                                                                <Setter Property="Template">
+                                                                    <Setter.Value>
+                                                                        <ControlTemplate TargetType="Button">
+                                                                            <Border Background="{TemplateBinding Background}" 
+                                                                                    CornerRadius="8" 
+                                                                                    Padding="{TemplateBinding Padding}">
+                                                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                                                  VerticalAlignment="Center"/>
+                                                                            </Border>
+                                                                        </ControlTemplate>
+                                                                    </Setter.Value>
+                                                                </Setter>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding EstadoFactura}" Value="Pendiente">
+                                                                        <Setter Property="Background" Value="#F59E0B"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                    </DataTrigger>
+                                                                    <MultiTrigger>
+                                                                        <MultiTrigger.Conditions>
+                                                                            <Condition Property="IsMouseOver" Value="True"/>
+                                                                        </MultiTrigger.Conditions>
+                                                                        <Setter Property="Opacity" Value="0.8"/>
+                                                                    </MultiTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <fa:ImageAwesome Icon="Times" 
+                                                                             Width="11" 
+                                                                             Height="11" 
+                                                                             Margin="0,0,6,0"
+                                                                             Foreground="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"/>
+                                                            <TextBlock Text="Pendiente"/>
+                                                        </StackPanel>
+                                                    </Button>
+
+                                                    <Button x:Name="btnPagado"
+                                                            Tag="Pagado"
+                                                            Padding="14,8"
+                                                            Margin="4"
+                                                            FontSize="12"
+                                                            FontWeight="Bold"
+                                                            Cursor="Hand"
+                                                            Click="BtnCambiarEstadoCompra_Click">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button">
+                                                                <Setter Property="Background" Value="#D1FAE5"/>
+                                                                <Setter Property="Foreground" Value="#065F46"/>
+                                                                <Setter Property="BorderThickness" Value="0"/>
+                                                                <Setter Property="Template">
+                                                                    <Setter.Value>
+                                                                        <ControlTemplate TargetType="Button">
+                                                                            <Border Background="{TemplateBinding Background}" 
+                                                                                    CornerRadius="8" 
+                                                                                    Padding="{TemplateBinding Padding}">
+                                                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                                                  VerticalAlignment="Center"/>
+                                                                            </Border>
+                                                                        </ControlTemplate>
+                                                                    </Setter.Value>
+                                                                </Setter>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding EstadoFactura}" Value="Pagado">
+                                                                        <Setter Property="Background" Value="#10B981"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                    </DataTrigger>
+                                                                    <MultiTrigger>
+                                                                        <MultiTrigger.Conditions>
+                                                                            <Condition Property="IsMouseOver" Value="True"/>
+                                                                        </MultiTrigger.Conditions>
+                                                                        <Setter Property="Opacity" Value="0.8"/>
+                                                                    </MultiTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <fa:ImageAwesome Icon="CheckCircle" 
+                                                                             Width="11" 
+                                                                             Height="11" 
+                                                                             Margin="0,0,6,0"
+                                                                             Foreground="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"/>
+                                                            <TextBlock Text="Pagada"/>
+                                                        </StackPanel>
+                                                    </Button>
+
+                                                    <Button x:Name="btnCancelado"
+                                                            Tag="Cancelado"
+                                                            Padding="14,8"
+                                                            Margin="4"
+                                                            FontSize="12"
+                                                            FontWeight="Bold"
+                                                            Cursor="Hand"
+                                                            Click="BtnCambiarEstadoCompra_Click">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button">
+                                                                <Setter Property="Background" Value="#FEE2E2"/>
+                                                                <Setter Property="Foreground" Value="#991B1B"/>
+                                                                <Setter Property="BorderThickness" Value="0"/>
+                                                                <Setter Property="Template">
+                                                                    <Setter.Value>
+                                                                        <ControlTemplate TargetType="Button">
+                                                                            <Border Background="{TemplateBinding Background}" 
+                                                                                    CornerRadius="8" 
+                                                                                    Padding="{TemplateBinding Padding}">
+                                                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                                                  VerticalAlignment="Center"/>
+                                                                            </Border>
+                                                                        </ControlTemplate>
+                                                                    </Setter.Value>
+                                                                </Setter>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding EstadoFactura}" Value="Cancelado">
+                                                                        <Setter Property="Background" Value="#EF4444"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                    </DataTrigger>
+                                                                    <MultiTrigger>
+                                                                        <MultiTrigger.Conditions>
+                                                                            <Condition Property="IsMouseOver" Value="True"/>
+                                                                        </MultiTrigger.Conditions>
+                                                                        <Setter Property="Opacity" Value="0.8"/>
+                                                                    </MultiTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Button.Style>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <fa:ImageAwesome Icon="TimesCircle" 
+                                                                             Width="11" 
+                                                                             Height="11" 
+                                                                             Margin="0,0,6,0"
+                                                                             Foreground="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"/>
+                                                            <TextBlock Text="Cancelado"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <!-- Columna de Acciones -->
+                                    <DataGridTemplateColumn Header="Acciones" Width="100">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                    <Button Style="{StaticResource ActionButton}" 
+                                                            ToolTip="Ver Detalles"
+                                                            Click="BtnVerDetalleCompra_Click">
+                                                        <fa:ImageAwesome Icon="Eye" Width="16" Height="16" Foreground="#6366F1"/>
+                                                    </Button>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <TextBlock x:Name="txtTotalCompras" 
+                                       Foreground="#64748B" 
+                                       FontSize="14" 
+                                       FontWeight="SemiBold"
+                                       Margin="0,20,0,0"
+                                       HorizontalAlignment="Right"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>
